@@ -1167,11 +1167,16 @@ button.quote-toggle[aria-pressed="true"]:hover {
   color: var(--white);
 }
 
+/* Lenis smooth scroll base (inlined to save a render-blocking request) */
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}.lenis.lenis-stopped{overflow:clip}.lenis.lenis-smooth iframe{pointer-events:none}
+
 /* (05) Global buyer distribution map (verified ERP destination ledger) */
 .map-band {
   background: var(--white);
   padding-block: 72px;
   border-bottom: 1px solid var(--brown-hairline);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .map-grid {
@@ -1547,6 +1552,8 @@ button.quote-toggle[aria-pressed="true"]:hover {
   background: var(--white-soft);
   padding-block: 72px;
   border-bottom: 1px solid var(--brown-hairline);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .reviews-head-side {
@@ -1634,6 +1641,13 @@ button.quote-toggle[aria-pressed="true"]:hover {
   background: var(--brown-light);
   border-block: 1px solid var(--brown-hairline);
   padding-block: 72px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+#quote {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .faq-list {

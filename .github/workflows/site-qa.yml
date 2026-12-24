@@ -72,8 +72,15 @@ jobs:
             --url="http://127.0.0.1:4173/guides/" \
             --numberOfRuns=1 \
             --settings.chromeFlags="--no-sandbox --headless=new"
+          python3 - <<'PY'
+          import json, pathlib
+          for p in sorted(pathlib.Path(".lighthouseci").glob("lhr-*.json")):
+              d = json.loads(p.read_text())
+              cats = {k: round((v.get("score") or 0) * 100) for k, v in d["categories"].items()}
+              print(f"LHCI {d['finalDisplayedUrl']}: {cats}")
+          PY
           npx -y @lhci/cli@0.14.x assert \
             --assertions.categories:accessibility='["error", {"minScore": 0.90}]' \
             --assertions.categories:best-practices='["warn", {"minScore": 0.90}]' \
             --assertions.categories:seo='["error", {"minScore": 0.90}]' \
-            --assertions.categories:performance='["warn", {"minScore": 0.85}]'
+            --assertions.categories:performance='["warn", {"minScore": 0.90}]'
