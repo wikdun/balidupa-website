@@ -4,7 +4,7 @@
 
 ## Core Facts
 - Origin: Bali, Indonesia
-- Storefront: https://thebalidupa.etsy.com (5.0 Star Seller, 100% on-time shipping)
+- Storefront: https://thebalidupa.etsy.com (4.9 Star Seller, 85 reviews, 420+ sales, 100% on-time shipping)
 - Primary buyer markets: United States, Australia, Canada, United Kingdom
 - Scope: Unscented raw blanks only. No fragrance or essential oil is added. Studios handle oil and DPG dipping in-house.
 - Unscented definition: No added fragrance oil. Natural wood and charcoal base retains a mild natural burn aroma.
@@ -28,6 +28,12 @@
 ## Ordering & Shipping Tracks
 - Trial & small batches (150-600 sticks): instant checkout on Etsy. Tracked economy parcel takes roughly 7-15 business days to the US and 12-20 business days to Australia, Canada, and the UK.
 - Studio wholesale & factory cartons (1,500-20,000+ sticks): DHL Express direct from Bali (3-5 business days) for orders >= 2 kg. Payable via direct PayPal Invoice or Etsy Custom Listing.
+
+## Typical Order Price Ranges (Verified 2025-2026 Ledger Ballpark)
+- 150-300 sticks (trial): ~$30-$75 USD on Etsy (free tracked shipping on Etsy)
+- 600-1,200 sticks (maker batch): ~$60-$110 USD
+- 1,500-2,500 sticks (studio wholesale): ~$150-$260 USD
+- 3,000-20,000+ sticks (factory bulk): from ~$250+ USD (quoted by total weight and DHL destination)
 
 ## Guides & Contact
 - Sizing & dip-test guide: /guides/

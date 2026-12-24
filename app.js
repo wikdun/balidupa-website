@@ -1,11 +1,9 @@
-// Responsive navbar: switch between native popover and inline row by measured fit
+// Mobile menu fallback and close-on-anchor-click (desktop inline nav is pure CSS >= 960px)
 (() => {
-  const header = document.getElementById('site-header');
-  const inner = document.getElementById('header-inner');
   const menu = document.getElementById('site-menu');
   const menuButton = document.querySelector('.menu-button');
+  if (!menu) return;
   const hasPopover = 'popover' in HTMLElement.prototype;
-  let lastWidth = 0;
 
   if (!hasPopover) {
     menu.removeAttribute('popover');
@@ -16,47 +14,13 @@
     });
   }
 
-  const syncNav = (forceMeasure = false) => {
-    const currentWidth = header.clientWidth;
-    const isWide = header.classList.contains('is-wide');
-    if (!forceMeasure && !isWide && currentWidth <= lastWidth) {
-      lastWidth = currentWidth;
-      return;
-    }
-    lastWidth = currentWidth;
-
-    const wasOpen = !isWide && (hasPopover ? menu.matches(':popover-open') : menu.classList.contains('is-open'));
-    header.classList.add('is-measuring');
-    header.classList.add('is-wide');
-    if (hasPopover) menu.removeAttribute('popover');
-    else menu.classList.remove('is-open');
-
-    if (inner.scrollWidth > inner.clientWidth) {
-      header.classList.remove('is-wide');
-      if (hasPopover) {
-        menu.setAttribute('popover', 'auto');
-        if (wasOpen && typeof menu.showPopover === 'function') menu.showPopover();
-      } else if (wasOpen) {
-        menu.classList.add('is-open');
-      }
-    }
-    requestAnimationFrame(() => header.classList.remove('is-measuring'));
-  };
-
-  const ro = new ResizeObserver(() => syncNav(false));
-  ro.observe(header);
-  ro.observe(menu);
-  syncNav(true);
-
   menu.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', () => {
-      if (!header.classList.contains('is-wide')) {
-        if (hasPopover && menu.matches(':popover-open') && typeof menu.hidePopover === 'function') {
-          menu.hidePopover();
-        } else if (!hasPopover) {
-          menu.classList.remove('is-open');
-          menuButton?.setAttribute('aria-expanded', 'false');
-        }
+      if (hasPopover && menu.matches(':popover-open') && typeof menu.hidePopover === 'function') {
+        menu.hidePopover();
+      } else if (!hasPopover) {
+        menu.classList.remove('is-open');
+        menuButton?.setAttribute('aria-expanded', 'false');
       }
     });
   });
@@ -152,8 +116,26 @@ if (form) {
   form.addEventListener('change', (e) => syncAria(e.target, true), true);
   form.addEventListener('invalid', (e) => { announced.add(e.target); syncAria(e.target); }, true);
 
-  // shortcut: generates a copyable brief for Instagram DM or Etsy Messages; wire to email/Formspree/WhatsApp API on deploy
-  form.addEventListener('submit', (e) => {
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.setAttribute('readonly', '');
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.append(tmp);
+      tmp.select();
+      const ok = document.execCommand('copy');
+      tmp.remove();
+      return ok;
+    }
+  };
+
+  // shortcut: auto-copies a brief for Instagram DM or Etsy Messages; wire to Formspree or hello@thebalidupa.com once custom domain is live
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form.checkValidity()) {
       form.querySelector(':invalid')?.focus();
@@ -170,28 +152,21 @@ if (form) {
       `Repeat refill: ${data.get('repeat') ? 'Yes (match prior spec)' : 'No'}`,
       `Destination / notes: ${data.get('country')}`
     ].join('\n');
+    const output = document.getElementById('quote-output');
+    const status = document.getElementById('copy-status');
     document.getElementById('quote-text').textContent = summary;
-    document.getElementById('copy-status').textContent = '';
-    document.getElementById('quote-output').classList.add('visible');
+    output.classList.add('visible');
+    const ok = await copyText(summary);
+    status.textContent = ok
+      ? 'Copied automatically. Paste into Instagram DM or Etsy Messages.'
+      : 'Select and copy the text above';
+    output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
   document.getElementById('copy-quote').addEventListener('click', async () => {
     const text = document.getElementById('quote-text').textContent;
     const status = document.getElementById('copy-status');
-    try {
-      await navigator.clipboard.writeText(text);
-      status.textContent = 'Copied to clipboard';
-    } catch {
-      const tmp = document.createElement('textarea');
-      tmp.value = text;
-      tmp.setAttribute('readonly', '');
-      tmp.style.position = 'fixed';
-      tmp.style.opacity = '0';
-      document.body.append(tmp);
-      tmp.select();
-      const ok = document.execCommand('copy');
-      tmp.remove();
-      status.textContent = ok ? 'Copied to clipboard' : 'Select and copy the text above';
-    }
+    const ok = await copyText(text);
+    status.textContent = ok ? 'Copied to clipboard' : 'Select and copy the text above';
   });
 }
