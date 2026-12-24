@@ -173,26 +173,94 @@ if (swatchButtons.length && ledgerBody) {
   swatchReset?.addEventListener('click', () => applyColor(null));
 }
 
-// Interactive ERP buyer map region highlighting (progressive enhancement)
-const buyerMap = document.querySelector('.buyer-map-svg');
+// Lazy-loaded interactive ERP buyer map (extracts 55 KB SVG off initial HTML)
+const mapSlot = document.getElementById('buyer-map-slot');
 const regionButtons = document.querySelectorAll('[data-region-btn]');
-if (buyerMap && regionButtons.length) {
+if (mapSlot || document.querySelector('.buyer-map-svg')) {
+  let buyerMap = document.querySelector('.buyer-map-svg');
   let lockedRegion = null;
+  let hoveredRegion = null;
+  let loadingMap = null;
+
   const applyRegion = (reg) => {
-    if (reg) buyerMap.setAttribute('data-active-region', reg);
-    else buyerMap.removeAttribute('data-active-region');
+    if (buyerMap && buyerMap.tagName.toLowerCase() === 'svg') {
+      if (reg) buyerMap.setAttribute('data-active-region', reg);
+      else buyerMap.removeAttribute('data-active-region');
+    }
   };
+
+  const ensureMapLoaded = () => {
+    if (buyerMap || !mapSlot) return Promise.resolve(buyerMap);
+    if (loadingMap) return loadingMap;
+    const src = mapSlot.dataset.mapSrc;
+    loadingMap = fetch(src)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((svgText) => {
+        const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+        const svgEl = doc.documentElement;
+        if (!svgEl || svgEl.tagName.toLowerCase() !== 'svg') throw new Error('Invalid SVG');
+        const imported = document.importNode(svgEl, true);
+        mapSlot.replaceChildren(imported);
+        buyerMap = imported;
+        applyRegion(lockedRegion || hoveredRegion);
+        return buyerMap;
+      })
+      .catch(() => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.width = 960;
+        img.height = 422;
+        img.alt = 'Global export buyer distribution from Bali, Indonesia across 26 countries';
+        img.className = 'buyer-map-svg';
+        mapSlot.replaceChildren(img);
+        buyerMap = img;
+        return buyerMap;
+      });
+    return loadingMap;
+  };
+
+  if (mapSlot) {
+    if ('IntersectionObserver' in window) {
+      const mapIo = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          mapIo.disconnect();
+          ensureMapLoaded();
+        }
+      }, { rootMargin: '400px 0px' });
+      mapIo.observe(mapSlot);
+    } else {
+      ensureMapLoaded();
+    }
+  }
+
   regionButtons.forEach((btn) => {
     const reg = btn.dataset.regionBtn;
-    btn.addEventListener('mouseenter', () => { if (!lockedRegion) applyRegion(reg); });
-    btn.addEventListener('mouseleave', () => { if (!lockedRegion) applyRegion(null); });
-    btn.addEventListener('focus', () => { if (!lockedRegion) applyRegion(reg); });
-    btn.addEventListener('blur', () => { if (!lockedRegion) applyRegion(null); });
+    btn.addEventListener('mouseenter', () => {
+      hoveredRegion = reg;
+      ensureMapLoaded();
+      if (!lockedRegion) applyRegion(reg);
+    });
+    btn.addEventListener('mouseleave', () => {
+      hoveredRegion = null;
+      if (!lockedRegion) applyRegion(null);
+    });
+    btn.addEventListener('focus', () => {
+      hoveredRegion = reg;
+      ensureMapLoaded();
+      if (!lockedRegion) applyRegion(reg);
+    });
+    btn.addEventListener('blur', () => {
+      hoveredRegion = null;
+      if (!lockedRegion) applyRegion(null);
+    });
     btn.addEventListener('click', () => {
       const next = lockedRegion === reg ? null : reg;
       lockedRegion = next;
       regionButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.regionBtn === next)));
-      applyRegion(next);
+      ensureMapLoaded().then(() => applyRegion(next));
     });
   });
 }

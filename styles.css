@@ -1197,6 +1197,11 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth [data-lenis-prevent]{
   padding: 24px 20px 14px;
 }
 
+.buyer-map-slot {
+  aspect-ratio: 960 / 422;
+  width: 100%;
+}
+
 .buyer-map-svg {
   width: 100%;
   height: auto;
