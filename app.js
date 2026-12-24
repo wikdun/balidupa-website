@@ -70,6 +70,30 @@ document.querySelectorAll('[data-sku]').forEach((link) => {
   });
 });
 
+// Interactive ERP buyer map region highlighting (progressive enhancement)
+const buyerMap = document.querySelector('.buyer-map-svg');
+const regionButtons = document.querySelectorAll('[data-region-btn]');
+if (buyerMap && regionButtons.length) {
+  let lockedRegion = null;
+  const applyRegion = (reg) => {
+    if (reg) buyerMap.setAttribute('data-active-region', reg);
+    else buyerMap.removeAttribute('data-active-region');
+  };
+  regionButtons.forEach((btn) => {
+    const reg = btn.dataset.regionBtn;
+    btn.addEventListener('mouseenter', () => { if (!lockedRegion) applyRegion(reg); });
+    btn.addEventListener('mouseleave', () => { if (!lockedRegion) applyRegion(null); });
+    btn.addEventListener('focus', () => { if (!lockedRegion) applyRegion(reg); });
+    btn.addEventListener('blur', () => { if (!lockedRegion) applyRegion(null); });
+    btn.addEventListener('click', () => {
+      const next = lockedRegion === reg ? null : reg;
+      lockedRegion = next;
+      regionButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.regionBtn === next)));
+      applyRegion(next);
+    });
+  });
+}
+
 // Accessible :user-invalid ARIA sync and single polite live announcer
 const form = document.getElementById('rfq-form');
 if (form) {
