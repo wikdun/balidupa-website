@@ -2,12 +2,20 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 // Lenis smooth scroll (desktop wheel only; keeps native touch scroll crisp)
 let lenis = null;
+const overlayHeader = document.querySelector('.site-header--overlay');
+const syncHeaderScroll = () => {
+  if (overlayHeader) overlayHeader.classList.toggle('is-scrolled', window.scrollY > 36);
+};
+syncHeaderScroll();
+window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+
 if (typeof window.Lenis === 'function' && !prefersReducedMotion) {
   lenis = new window.Lenis({
     duration: 1.05,
     smoothWheel: true,
     syncTouch: false
   });
+  lenis.on('scroll', syncHeaderScroll);
   const raf = (time) => {
     lenis.raf(time);
     requestAnimationFrame(raf);
