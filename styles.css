@@ -2411,7 +2411,7 @@ a.utility-item:hover {
 /* Luméa-style cohesive full-bleed atmospheric cover */
 .hero-lumea {
   position: relative;
-  min-height: clamp(500px, 74svh, 680px);
+  min-height: max(620px, calc(100svh - 36px));
   display: grid;
   align-items: center;
   overflow: hidden;
@@ -2442,9 +2442,10 @@ a.utility-item:hover {
     linear-gradient(
       90deg,
       rgba(24, 15, 10, 0.72) 0%,
-      rgba(24, 15, 10, 0.46) 44%,
-      rgba(24, 15, 10, 0.14) 76%,
-      rgba(24, 15, 10, 0.36) 100%
+      rgba(24, 15, 10, 0.44) 42%,
+      rgba(24, 15, 10, 0.08) 64%,
+      rgba(24, 15, 10, 0.56) 85%,
+      rgba(24, 15, 10, 0.72) 100%
     );
   pointer-events: none;
 }
@@ -2456,7 +2457,7 @@ a.utility-item:hover {
   grid-template-columns: 1.25fr auto;
   gap: 32px 48px;
   align-items: center;
-  padding-block: 56px 52px;
+  padding-block: 64px 80px;
 }
 
 .hero-lumea-copy {
@@ -2499,16 +2500,11 @@ a.utility-item:hover {
 
 .hero-lumea-badges {
   margin: 0;
-  padding: 16px 18px;
+  padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  border-radius: var(--radius-card);
-  background: rgba(28, 18, 12, 0.56);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  gap: 18px;
   color: var(--white);
 }
 
@@ -2522,11 +2518,14 @@ a.utility-item:hover {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(24, 15, 10, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--brown-light);
+  color: var(--white);
   flex-shrink: 0;
 }
 
@@ -2540,13 +2539,51 @@ a.utility-item:hover {
   font-weight: 500;
   line-height: 1.2;
   color: var(--white);
+  text-shadow: 0 1px 6px rgba(16, 10, 6, 0.55);
 }
 
 .hero-badge-item > div span {
   display: block;
   font-size: 12px;
   line-height: 1.25;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.90);
+  text-shadow: 0 1px 6px rgba(16, 10, 6, 0.55);
+}
+
+.hero-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.86);
+  text-decoration: none;
+  text-shadow: 0 1px 6px rgba(16, 10, 6, 0.5);
+  transition: color 0.16s var(--ease);
+}
+
+.hero-scroll-cue:hover {
+  color: var(--white);
+}
+
+.hero-scroll-cue:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
+}
+
+@media (max-height: 540px) {
+  .hero-scroll-cue {
+    display: none;
+  }
 }
 
 /* Slim 1-line Espresso credential bar */
@@ -3219,6 +3256,58 @@ button.quote-toggle[aria-pressed="true"] {
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
 }
 
+/* Floating bottom-right Etsy Messages shortcut (shifts above #quote-tray when active) */
+.fab-message {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 18px 0 15px;
+  border-radius: var(--radius-pill);
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(20, 20, 20, 0.26);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.18s var(--ease), transform 0.18s var(--ease), bottom 0.2s var(--ease);
+}
+
+.fab-message svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.fab-message:hover {
+  background: var(--brown-deep);
+  border-color: rgba(255, 255, 255, 0.34);
+  transform: translateY(-2px);
+}
+
+.fab-message:focus-visible {
+  outline: 2px solid var(--brown-deep);
+  outline-offset: 3px;
+}
+
+body.has-quote-tray .fab-message {
+  bottom: 92px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-message {
+    transition: none;
+  }
+  .fab-message:hover {
+    transform: none;
+  }
+}
+
 /* Responsive adjustments for Opsi A */
 @media (max-width: 1100px) {
   .product-carousel {
@@ -3234,11 +3323,11 @@ button.quote-toggle[aria-pressed="true"] {
   .hero-lumea {
     margin-top: 0;
     padding-top: 0;
-    min-height: 460px;
+    min-height: max(540px, calc(100svh - 96px));
   }
   .hero-lumea-grid {
     grid-template-columns: 1fr;
-    padding-block: 48px 56px;
+    padding-block: 48px 72px;
   }
   .hero-lumea-badges {
     display: none;
@@ -3291,5 +3380,25 @@ button.quote-toggle[aria-pressed="true"] {
     border-radius: var(--radius-card);
     padding: 14px 16px;
     inset: auto 10px 10px 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-scroll-cue {
+    left: 20px;
+    bottom: 14px;
+    transform: none;
+    padding-inline: 0;
+  }
+  .fab-message {
+    right: 14px;
+    bottom: 14px;
+    min-height: 44px;
+    padding: 0 14px 0 12px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  body.has-quote-tray .fab-message {
+    bottom: 132px;
   }
 }
