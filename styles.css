@@ -196,7 +196,7 @@ a {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 0;
   min-height: 44px;
   font-family: var(--font-serif);
   font-size: 21px;
@@ -208,8 +208,10 @@ a {
 }
 
 .brand-icon {
-  width: 14px;
-  height: 14px;
+  width: 0.29em;
+  height: 0.29em;
+  margin-left: -0.02em;
+  transform: translateY(-0.29em);
   flex-shrink: 0;
 }
 
@@ -430,9 +432,9 @@ a {
 
 .cover-masthead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 0.2em;
+  gap: 0;
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 600;
@@ -445,8 +447,11 @@ a {
 }
 
 .cover-masthead .brand-icon {
-  width: 0.68em;
-  height: 0.68em;
+  width: 0.28em;
+  height: 0.28em;
+  margin-left: -0.02em;
+  margin-top: 0.01em;
+  transform: none;
 }
 
 .cover-bar {
@@ -1699,8 +1704,8 @@ a {
 
 .footer-wordmark {
   display: flex;
-  align-items: center;
-  gap: 0.24em;
+  align-items: flex-start;
+  gap: 0;
   padding-top: 28px;
   font-family: var(--font-serif);
   font-weight: 600;
@@ -1711,8 +1716,11 @@ a {
 }
 
 .footer-wordmark .brand-icon {
-  width: 0.7em;
-  height: 0.7em;
+  width: 0.28em;
+  height: 0.28em;
+  margin-left: -0.02em;
+  margin-top: 0.01em;
+  transform: none;
 }
 
 .footer-bottom {
