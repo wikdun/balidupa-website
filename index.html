@@ -14,8 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261224-7">
-  <script src="app.js?v=20261224-7" defer></script>
+  <link rel="stylesheet" href="./vendor/photoswipe/photoswipe.css?v=20261224-8">
+  <link rel="stylesheet" href="./vendor/lenis/lenis.css?v=20261224-8">
+  <link rel="stylesheet" href="./styles.css?v=20261224-8">
+  <script src="vendor/lenis/lenis.min.js?v=20261224-8" defer></script>
+  <script src="app.js?v=20261224-8" defer></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -166,9 +169,9 @@
           </div>
 
           <picture>
-            <source srcset="assets/hero-editorial.webp?v=20261224-7" type="image/webp">
+            <source srcset="assets/hero-editorial.webp?v=20261224-8" type="image/webp">
             <img
-              src="assets/hero-editorial.jpg?v=20261224-7"
+              src="assets/hero-editorial.jpg?v=20261224-8"
               width="1600"
               height="900"
               fetchpriority="high"
@@ -285,10 +288,13 @@
     <section class="craft-band" aria-label="Craft specifications">
       <div class="container craft-grid">
         <figure class="craft-media">
-          <picture>
-            <source srcset="assets/brown-charcoal-blanks.webp" type="image/webp">
-            <img src="assets/brown-charcoal-blanks.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Plain white-banded bundles of brown charcoal Bali incense blanks on linen">
-          </picture>
+          <a class="zoom-trigger" href="assets/brown-charcoal-blanks.jpg" data-pswp-width="960" data-pswp-height="960" aria-label="Zoom brown charcoal blank bundles photo">
+            <picture>
+              <source srcset="assets/brown-charcoal-blanks.webp" type="image/webp">
+              <img src="assets/brown-charcoal-blanks.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Plain white-banded bundles of brown charcoal Bali incense blanks on linen">
+            </picture>
+            <span class="zoom-badge" aria-hidden="true">Zoom +</span>
+          </a>
         </figure>
 
         <div class="craft-content">
@@ -343,27 +349,33 @@
           </p>
         </div>
 
-        <div class="swatch-strip" aria-label="Available raw stick colors">
-          <span class="swatch-title">8 raw stick colors &middot; 8.7-12.6 in (22-32 cm)</span>
+        <div class="swatch-strip" aria-label="Filter blanks by raw stick color">
+          <div class="swatch-head">
+            <span class="swatch-title">8 raw stick colors &middot; Click to filter</span>
+            <button type="button" class="swatch-reset" id="swatch-reset" hidden>Reset filter</button>
+          </div>
           <ul class="swatch-list">
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--black" aria-hidden="true"></span>Black</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--brown" aria-hidden="true"></span>Brown</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--light-brown" aria-hidden="true"></span>Light Brown</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--gray" aria-hidden="true"></span>Gray</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--yellow" aria-hidden="true"></span>Yellow</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--red" aria-hidden="true"></span>Red</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--purple" aria-hidden="true"></span>Purple</li>
-            <li class="swatch-item"><span class="swatch-dot swatch-dot--green" aria-hidden="true"></span>Green Tosca</li>
+            <li><button type="button" class="swatch-btn" data-color="black" data-sku="Black Charcoal Blanks" aria-pressed="false"><span class="swatch-dot swatch-dot--black" aria-hidden="true"></span>Black</button></li>
+            <li><button type="button" class="swatch-btn" data-color="brown" data-sku="Brown Charcoal Blanks" aria-pressed="false"><span class="swatch-dot swatch-dot--brown" aria-hidden="true"></span>Brown</button></li>
+            <li><button type="button" class="swatch-btn" data-color="light-brown" data-sku="Brown Charcoal Blanks" aria-pressed="false"><span class="swatch-dot swatch-dot--light-brown" aria-hidden="true"></span>Light Brown</button></li>
+            <li><button type="button" class="swatch-btn" data-color="gray" data-sku="Colored Blanks (Yellow, Purple, Green, Gray)" aria-pressed="false"><span class="swatch-dot swatch-dot--gray" aria-hidden="true"></span>Gray</button></li>
+            <li><button type="button" class="swatch-btn" data-color="yellow" data-sku="Colored Blanks (Yellow, Purple, Green, Gray)" aria-pressed="false"><span class="swatch-dot swatch-dot--yellow" aria-hidden="true"></span>Yellow</button></li>
+            <li><button type="button" class="swatch-btn" data-color="red" data-sku="Red Blanks" aria-pressed="false"><span class="swatch-dot swatch-dot--red" aria-hidden="true"></span>Red</button></li>
+            <li><button type="button" class="swatch-btn" data-color="purple" data-sku="Colored Blanks (Yellow, Purple, Green, Gray)" aria-pressed="false"><span class="swatch-dot swatch-dot--purple" aria-hidden="true"></span>Purple</button></li>
+            <li><button type="button" class="swatch-btn" data-color="green" data-sku="Colored Blanks (Yellow, Purple, Green, Gray)" aria-pressed="false"><span class="swatch-dot swatch-dot--green" aria-hidden="true"></span>Green Tosca</button></li>
           </ul>
         </div>
 
         <div class="gallery-grid">
           <article class="product-card">
             <div class="product-media">
-              <picture>
-                <source srcset="assets/brown-charcoal-blanks.webp" type="image/webp">
-                <img src="assets/brown-charcoal-blanks.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Brown charcoal unscented Bali incense sticks tied in plain white bands">
-              </picture>
+              <a class="zoom-trigger" href="assets/brown-charcoal-blanks.jpg" data-pswp-width="960" data-pswp-height="960" aria-label="Zoom Brown charcoal blanks photo">
+                <picture>
+                  <source srcset="assets/brown-charcoal-blanks.webp" type="image/webp">
+                  <img src="assets/brown-charcoal-blanks.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Brown charcoal unscented Bali incense sticks tied in plain white bands">
+                </picture>
+                <span class="zoom-badge" aria-hidden="true">Zoom +</span>
+              </a>
             </div>
             <div class="card-meta-row">
               <h3>Brown charcoal blanks</h3>
@@ -371,16 +383,19 @@
             </div>
             <div class="card-actions">
               <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1217113950" target="_blank" rel="noopener">Sample &nearr;</a>
-              <a class="link-quote" href="#quote" data-sku="Brown Charcoal Blanks">Quote</a>
+              <button type="button" class="link-quote quote-toggle" data-add-sku="Brown Charcoal Blanks" aria-pressed="false">+ Add to brief</button>
             </div>
           </article>
 
           <article class="product-card">
             <div class="product-media">
-              <picture>
-                <source srcset="assets/variety-pack-blanks.webp" type="image/webp">
-                <img src="assets/variety-pack-blanks.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Three bundles of colored unscented incense blanks in purple, red, and green tosca">
-              </picture>
+              <a class="zoom-trigger" href="assets/variety-pack-blanks.jpg" data-pswp-width="960" data-pswp-height="960" aria-label="Zoom 3-color variety pack photo">
+                <picture>
+                  <source srcset="assets/variety-pack-blanks.webp" type="image/webp">
+                  <img src="assets/variety-pack-blanks.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Three bundles of colored unscented incense blanks in purple, red, and green tosca">
+                </picture>
+                <span class="zoom-badge" aria-hidden="true">Zoom +</span>
+              </a>
             </div>
             <div class="card-meta-row">
               <h3>3-color variety pack</h3>
@@ -388,16 +403,19 @@
             </div>
             <div class="card-actions">
               <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/4558466855" target="_blank" rel="noopener">Sample &nearr;</a>
-              <a class="link-quote" href="#quote" data-sku="3-Color Variety Pack">Quote</a>
+              <button type="button" class="link-quote quote-toggle" data-add-sku="3-Color Variety Pack" aria-pressed="false">+ Add to brief</button>
             </div>
           </article>
 
           <article class="product-card">
             <div class="product-media">
-              <picture>
-                <source srcset="assets/raw-solid-cones.webp" type="image/webp">
-                <img src="assets/raw-solid-cones.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Raw brown unscented solid incense cones arranged in a kraft tray">
-              </picture>
+              <a class="zoom-trigger" href="assets/raw-solid-cones.jpg" data-pswp-width="960" data-pswp-height="960" aria-label="Zoom Raw solid cones photo">
+                <picture>
+                  <source srcset="assets/raw-solid-cones.webp" type="image/webp">
+                  <img src="assets/raw-solid-cones.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Raw brown unscented solid incense cones arranged in a kraft tray">
+                </picture>
+                <span class="zoom-badge" aria-hidden="true">Zoom +</span>
+              </a>
             </div>
             <div class="card-meta-row">
               <h3>Raw solid cones</h3>
@@ -405,16 +423,19 @@
             </div>
             <div class="card-actions">
               <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1718841991" target="_blank" rel="noopener">Sample &nearr;</a>
-              <a class="link-quote" href="#quote" data-sku="Unscented Cones & Backflow">Quote</a>
+              <button type="button" class="link-quote quote-toggle" data-add-sku="Unscented Cones & Backflow" aria-pressed="false">+ Add to brief</button>
             </div>
           </article>
 
           <article class="product-card">
             <div class="product-media">
-              <picture>
-                <source srcset="assets/fluted-backflow-cones.webp" type="image/webp">
-                <img src="assets/fluted-backflow-cones.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Fluted raw brown unscented backflow incense cones showing bottom holes">
-              </picture>
+              <a class="zoom-trigger" href="assets/fluted-backflow-cones.jpg" data-pswp-width="960" data-pswp-height="960" aria-label="Zoom Fluted backflow cones photo">
+                <picture>
+                  <source srcset="assets/fluted-backflow-cones.webp" type="image/webp">
+                  <img src="assets/fluted-backflow-cones.jpg" width="960" height="960" loading="lazy" decoding="async" alt="Fluted raw brown unscented backflow incense cones showing bottom holes">
+                </picture>
+                <span class="zoom-badge" aria-hidden="true">Zoom +</span>
+              </a>
             </div>
             <div class="card-meta-row">
               <h3>Fluted backflow cones</h3>
@@ -422,7 +443,7 @@
             </div>
             <div class="card-actions">
               <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1664400934" target="_blank" rel="noopener">Sample &nearr;</a>
-              <a class="link-quote" href="#quote" data-sku="Unscented Cones & Backflow">Quote</a>
+              <button type="button" class="link-quote quote-toggle" data-add-sku="Unscented Cones & Backflow" aria-pressed="false">+ Add to brief</button>
             </div>
           </article>
         </div>
@@ -440,7 +461,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
+              <tr data-colors="black">
                 <th scope="row">Black charcoal blanks</th>
                 <td>8.7, 11, 12.6 in (22-32 cm)</td>
                 <td>300 to 20,000+</td>
@@ -448,11 +469,11 @@
                 <td>
                   <div class="row-actions">
                     <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/978895213" target="_blank" rel="noopener">Etsy sample</a>
-                    <a class="link-quote" href="#quote" data-sku="Black Charcoal Blanks">Bulk quote</a>
+                    <button type="button" class="link-quote quote-toggle" data-add-sku="Black Charcoal Blanks" aria-pressed="false">+ Add to brief</button>
                   </div>
                 </td>
               </tr>
-              <tr>
+              <tr data-colors="brown,light-brown">
                 <th scope="row">Brown charcoal blanks</th>
                 <td>8.7, 11 in (22-28 cm)</td>
                 <td>150 to 2,500+</td>
@@ -460,11 +481,11 @@
                 <td>
                   <div class="row-actions">
                     <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1217113950" target="_blank" rel="noopener">Etsy sample</a>
-                    <a class="link-quote" href="#quote" data-sku="Brown Charcoal Blanks">Bulk quote</a>
+                    <button type="button" class="link-quote quote-toggle" data-add-sku="Brown Charcoal Blanks" aria-pressed="false">+ Add to brief</button>
                   </div>
                 </td>
               </tr>
-              <tr>
+              <tr data-colors="red">
                 <th scope="row">Red blanks</th>
                 <td>8.7, 11, 12.6 in (22-32 cm)</td>
                 <td>300 to 20,000+</td>
@@ -472,11 +493,11 @@
                 <td>
                   <div class="row-actions">
                     <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1103601499" target="_blank" rel="noopener">Etsy sample</a>
-                    <a class="link-quote" href="#quote" data-sku="Red Blanks">Bulk quote</a>
+                    <button type="button" class="link-quote quote-toggle" data-add-sku="Red Blanks" aria-pressed="false">+ Add to brief</button>
                   </div>
                 </td>
               </tr>
-              <tr>
+              <tr data-colors="yellow,purple,green,gray">
                 <th scope="row">Yellow, Purple, Green &amp; Gray</th>
                 <td>8.7, 11 in (22-28 cm)</td>
                 <td>300 to 20,000+</td>
@@ -484,11 +505,11 @@
                 <td>
                   <div class="row-actions">
                     <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1344893254" target="_blank" rel="noopener">Etsy sample</a>
-                    <a class="link-quote" href="#quote" data-sku="Colored Blanks (Yellow, Purple, Green, Gray)">Bulk quote</a>
+                    <button type="button" class="link-quote quote-toggle" data-add-sku="Colored Blanks (Yellow, Purple, Green, Gray)" aria-pressed="false">+ Add to brief</button>
                   </div>
                 </td>
               </tr>
-              <tr>
+              <tr data-colors="purple,red,green">
                 <th scope="row">3-color variety pack</th>
                 <td>8.7 in (22 cm)</td>
                 <td>150 to 2,500</td>
@@ -496,11 +517,11 @@
                 <td>
                   <div class="row-actions">
                     <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/4558466855" target="_blank" rel="noopener">Etsy sample</a>
-                    <a class="link-quote" href="#quote" data-sku="3-Color Variety Pack">Bulk quote</a>
+                    <button type="button" class="link-quote quote-toggle" data-add-sku="3-Color Variety Pack" aria-pressed="false">+ Add to brief</button>
                   </div>
                 </td>
               </tr>
-              <tr>
+              <tr data-colors="brown">
                 <th scope="row">Raw solid &amp; backflow cones</th>
                 <td>Solid &amp; fluted backflow</td>
                 <td>Sample &amp; bulk</td>
@@ -508,7 +529,7 @@
                 <td>
                   <div class="row-actions">
                     <a class="link-etsy" href="https://thebalidupa.etsy.com/listing/1718841991" target="_blank" rel="noopener">Etsy sample</a>
-                    <a class="link-quote" href="#quote" data-sku="Unscented Cones & Backflow">Bulk quote</a>
+                    <button type="button" class="link-quote quote-toggle" data-add-sku="Unscented Cones & Backflow" aria-pressed="false">+ Add to brief</button>
                   </div>
                 </td>
               </tr>
@@ -1040,6 +1061,19 @@
       </div>
     </div>
   </footer>
+
+  <aside id="quote-tray" class="quote-tray" aria-label="Selected wholesale items" hidden>
+    <div class="container quote-tray-inner">
+      <div class="quote-tray-summary">
+        <strong id="quote-tray-count">0 lines in brief</strong>
+        <span id="quote-tray-items"></span>
+      </div>
+      <div class="quote-tray-actions">
+        <button type="button" id="quote-tray-clear" class="btn-tray-ghost">Clear</button>
+        <a href="#quote" id="quote-tray-go" class="btn btn-inverse">Review brief &rarr;</a>
+      </div>
+    </div>
+  </aside>
 
 </body>
 </html>

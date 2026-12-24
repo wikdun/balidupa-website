@@ -1,0 +1,79 @@
+name: Site QA (Assets, Compliance & Lighthouse)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate assets, links, privacy, and compliance
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          root = pathlib.Path(".")
+          errors = []
+          banned_exact = ["5.0 Star Seller", "85 Etsy orders", "is-wide", "is-measuring", "manikmart20@gmail.com"]
+          banned_words = [r"\borganic\b", r"\bnon-toxic\b", r"\bodorless\b", r"\bchemical-free\b"]
+
+          for p in sorted(root.rglob("*")):
+              if not p.is_file() or ".git" in p.parts or "vendor" in p.parts:
+                  continue
+              if p.suffix not in (".html", ".css", ".js", ".txt", ".xml", ".svg"):
+                  continue
+              txt = p.read_text(encoding="utf-8")
+              rel = p.relative_to(root)
+              for b in banned_exact:
+                  if b in txt:
+                      errors.append(f"BANNED '{b}' in {rel}")
+              for bw in banned_words:
+                  for m in re.finditer(bw, txt, re.I):
+                      errors.append(f"COMPLIANCE '{m.group(0)}' in {rel}")
+              if p.suffix == ".html":
+                  for m in re.finditer(r'(?:src|srcset|href)="([^"]+)"', txt):
+                      raw = m.group(1).split("?")[0].split("#")[0].strip()
+                      if not raw:
+                          continue
+                      raw = raw.split()[0]
+                      if raw.startswith(("http://", "https://", "data:", "mailto:", "tel:")):
+                          continue
+                      if raw.endswith("/"):
+                          target = (p.parent / raw / "index.html").resolve()
+                      else:
+                          target = (p.parent / raw).resolve()
+                      if not target.exists():
+                          errors.append(f"MISSING ASSET {raw} in {rel}")
+
+          if errors:
+              print("\n".join(errors))
+              raise SystemExit(1)
+          print("Static validation passed.")
+          PY
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run Lighthouse CI
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          sleep 1
+          npx -y @lhci/cli@0.14.x collect \
+            --url="http://127.0.0.1:4173/" \
+            --url="http://127.0.0.1:4173/guides/" \
+            --numberOfRuns=1 \
+            --settings.chromeFlags="--no-sandbox --headless=new"
+          npx -y @lhci/cli@0.14.x assert \
+            --assertions.categories:accessibility='["error", {"minScore": 0.90}]' \
+            --assertions.categories:best-practices='["warn", {"minScore": 0.90}]' \
+            --assertions.categories:seo='["error", {"minScore": 0.90}]' \
+            --assertions.categories:performance='["warn", {"minScore": 0.85}]'

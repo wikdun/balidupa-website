@@ -1,3 +1,76 @@
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Lenis smooth scroll (desktop wheel only; keeps native touch scroll crisp)
+let lenis = null;
+if (typeof window.Lenis === 'function' && !prefersReducedMotion) {
+  lenis = new window.Lenis({
+    duration: 1.05,
+    smoothWheel: true,
+    syncTouch: false
+  });
+  const raf = (time) => {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  };
+  requestAnimationFrame(raf);
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    const id = anchor.getAttribute('href');
+    if (!id || id === '#') return;
+    anchor.addEventListener('click', (e) => {
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      lenis.scrollTo(target, { offset: -72 });
+      history.replaceState(null, '', id);
+    });
+  });
+}
+
+// PhotoSwipe v5 lightbox for high-detail blank & cone zoom (graceful fallback offline / file://)
+if (document.querySelector('a.zoom-trigger')) {
+  (async () => {
+    try {
+      const { default: PhotoSwipeLightbox } = await import('./vendor/photoswipe/photoswipe-lightbox.esm.min.js');
+      const lightbox = new PhotoSwipeLightbox({
+        gallery: 'main',
+        children: 'a.zoom-trigger',
+        pswpModule: () => import('./vendor/photoswipe/photoswipe.esm.min.js'),
+        bgOpacity: 0.92,
+        padding: { top: 28, bottom: 28, left: 20, right: 20 }
+      });
+      lightbox.init();
+    } catch {
+      // Fallback: anchor links open full image directly
+    }
+  })();
+}
+
+// Progressive editorial reveal for below-the-fold cards (never hides hero)
+if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+  const revealTargets = document.querySelectorAll('.craft-media, .product-card, .review-card, .track-card');
+  if (revealTargets.length) {
+    document.documentElement.classList.add('js-motion');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    revealTargets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      el.classList.add('js-reveal');
+      if (rect.top < window.innerHeight * 0.98) {
+        el.classList.add('is-revealed');
+      } else {
+        io.observe(el);
+      }
+    });
+  }
+}
+
 // Mobile menu fallback and close-on-anchor-click (desktop inline nav is pure CSS >= 960px)
 (() => {
   const menu = document.getElementById('site-menu');
@@ -26,13 +99,79 @@
   });
 })();
 
-// Pre-fill blank family when clicking a catalog bulk quote link
-document.querySelectorAll('[data-sku]').forEach((link) => {
-  link.addEventListener('click', () => {
-    const select = document.getElementById('product');
-    if (select) select.value = link.dataset.sku;
+// Multi-SKU wholesale quote basket & sticky tray (78.9% of repeat buyers mix families)
+const selectedSkus = new Set();
+const productSelect = document.getElementById('product');
+const quoteTray = document.getElementById('quote-tray');
+const quoteTrayCount = document.getElementById('quote-tray-count');
+const quoteTrayItems = document.getElementById('quote-tray-items');
+const quoteTrayClear = document.getElementById('quote-tray-clear');
+const addSkuButtons = document.querySelectorAll('[data-add-sku]');
+
+const syncQuoteBasket = () => {
+  const list = Array.from(selectedSkus);
+  addSkuButtons.forEach((btn) => {
+    const active = selectedSkus.has(btn.dataset.addSku);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.textContent = active ? '✓ Added' : '+ Add to brief';
+  });
+
+  if (quoteTray && quoteTrayCount && quoteTrayItems) {
+    const show = list.length > 0;
+    quoteTray.hidden = !show;
+    document.body.classList.toggle('has-quote-tray', show);
+    quoteTrayCount.textContent = `${list.length} ${list.length === 1 ? 'line' : 'lines'} in brief`;
+    quoteTrayItems.textContent = list.join(' · ');
+  }
+
+  if (productSelect && list.length > 0) {
+    productSelect.value = list.length === 1 ? list[0] : 'Multi-color / custom mix';
+  }
+};
+
+addSkuButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const sku = btn.dataset.addSku;
+    if (selectedSkus.has(sku)) selectedSkus.delete(sku);
+    else selectedSkus.add(sku);
+    syncQuoteBasket();
   });
 });
+
+quoteTrayClear?.addEventListener('click', () => {
+  selectedSkus.clear();
+  syncQuoteBasket();
+  if (productSelect) productSelect.value = '';
+});
+
+// Interactive 8-color swatch filter for the B2B comparison ledger
+const swatchButtons = document.querySelectorAll('.swatch-btn');
+const swatchReset = document.getElementById('swatch-reset');
+const ledgerBody = document.querySelector('.spec-table tbody');
+const ledgerRows = document.querySelectorAll('.spec-table tbody tr[data-colors]');
+if (swatchButtons.length && ledgerBody) {
+  let activeColor = null;
+  const applyColor = (color, sku = null) => {
+    activeColor = color;
+    swatchButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === color)));
+    if (swatchReset) swatchReset.hidden = !color;
+    ledgerBody.classList.toggle('has-color-filter', Boolean(color));
+    ledgerRows.forEach((row) => {
+      const colors = (row.dataset.colors || '').split(',');
+      row.classList.toggle('is-color-match', Boolean(color) && colors.includes(color));
+    });
+    if (color && sku && selectedSkus.size === 0 && productSelect) {
+      productSelect.value = sku;
+    }
+  };
+  swatchButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = activeColor === btn.dataset.color ? null : btn.dataset.color;
+      applyColor(next, btn.dataset.sku);
+    });
+  });
+  swatchReset?.addEventListener('click', () => applyColor(null));
+}
 
 // Interactive ERP buyer map region highlighting (progressive enhancement)
 const buyerMap = document.querySelector('.buyer-map-svg');
@@ -142,11 +281,13 @@ if (form) {
       return;
     }
     const data = new FormData(form);
+    const chosenLines = selectedSkus.size > 0 ? Array.from(selectedSkus).join(', ') : null;
     const summary = [
       'Bali Dupa Wholesale Brief',
       `Studio: ${data.get('name')}`,
       `Email: ${data.get('email')}`,
       `Blank family: ${data.get('product')}`,
+      ...(chosenLines ? [`Selected lines: ${chosenLines}`] : []),
       `Length / format: ${data.get('length')}`,
       `Estimated quantity: ${data.get('qty')}`,
       `Repeat refill: ${data.get('repeat') ? 'Yes (match prior spec)' : 'No'}`,
