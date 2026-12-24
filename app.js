@@ -99,6 +99,40 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
   });
 })();
 
+// Category filter tabs & Wellina-style horizontal product carousel
+const catTabs = document.querySelectorAll('.category-tabs [data-cat-filter]');
+const productCarousel = document.getElementById('product-carousel');
+const carouselCards = productCarousel ? Array.from(productCarousel.querySelectorAll('.product-card[data-category]')) : [];
+const prevBtn = document.getElementById('carousel-prev');
+const nextBtn = document.getElementById('carousel-next');
+
+if (catTabs.length && carouselCards.length) {
+  catTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.catFilter;
+      catTabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+      carouselCards.forEach((card) => {
+        const show = filter === 'all' || card.dataset.category === filter;
+        card.hidden = !show;
+      });
+      if (productCarousel) productCarousel.scrollTo({ left: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+  });
+}
+
+if (productCarousel && prevBtn && nextBtn) {
+  const scrollStep = () => {
+    const visible = carouselCards.find((c) => !c.hidden);
+    return (visible ? visible.getBoundingClientRect().width : 280) + 20;
+  };
+  prevBtn.addEventListener('click', () => {
+    productCarousel.scrollBy({ left: -scrollStep(), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  });
+  nextBtn.addEventListener('click', () => {
+    productCarousel.scrollBy({ left: scrollStep(), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  });
+}
+
 // Multi-SKU wholesale quote basket & sticky tray (78.9% of repeat buyers mix families)
 const selectedSkus = new Set();
 const productSelect = document.getElementById('product');
@@ -111,9 +145,16 @@ const addSkuButtons = document.querySelectorAll('[data-add-sku]');
 const syncQuoteBasket = () => {
   const list = Array.from(selectedSkus);
   addSkuButtons.forEach((btn) => {
-    const active = selectedSkus.has(btn.dataset.addSku);
+    const sku = btn.dataset.addSku;
+    const active = selectedSkus.has(sku);
     btn.setAttribute('aria-pressed', String(active));
-    btn.textContent = active ? '✓ Added' : '+ Add to brief';
+    if (btn.classList.contains('btn-circle-add')) {
+      btn.setAttribute('aria-label', active ? `Remove ${sku} from wholesale brief` : `Add ${sku} to wholesale brief`);
+      const icon = btn.querySelector('.circle-icon');
+      if (icon) icon.textContent = active ? '✓' : '+';
+    } else {
+      btn.textContent = active ? '✓ Added' : '+ Add to brief';
+    }
   });
 
   if (quoteTray && quoteTrayCount && quoteTrayItems) {
