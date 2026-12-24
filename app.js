@@ -414,6 +414,15 @@ if (form) {
     const status = document.getElementById('copy-status');
     document.getElementById('quote-text').textContent = summary;
     output.classList.add('visible');
+    window.dispatchEvent(new CustomEvent('balidupa:rfq-submit', {
+      detail: {
+        product_family: String(data.get('product') || ''),
+        length_format: String(data.get('length') || ''),
+        qty_tier: String(data.get('qty') || ''),
+        repeat_refill: Boolean(data.get('repeat')),
+        sku_count: selectedSkus.size
+      }
+    }));
     const ok = await copyText(summary);
     status.textContent = ok
       ? 'Copied automatically. Paste into Instagram DM or Etsy Messages.'
@@ -428,3 +437,93 @@ if (form) {
     status.textContent = ok ? 'Copied to clipboard' : 'Select and copy the text above';
   });
 }
+
+// Analytics & conversion tracking (idle-loaded so LCP stays fast; inactive until IDs are set)
+(() => {
+  const ANALYTICS = {
+    ga4Id: '',
+    clarityId: ''
+  };
+
+  const trackEvent = (name, params = {}) => {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', name, params);
+    }
+    if (typeof window.clarity === 'function') {
+      window.clarity('event', name);
+    }
+  };
+
+  const loadAnalytics = () => {
+    if (ANALYTICS.ga4Id) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', ANALYTICS.ga4Id, { anonymize_ip: true });
+      const gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ANALYTICS.ga4Id)}`;
+      document.head.appendChild(gaScript);
+    }
+
+    if (ANALYTICS.clarityId) {
+      window.clarity = window.clarity || function clarity() {
+        (window.clarity.q = window.clarity.q || []).push(arguments);
+      };
+      const clarityScript = document.createElement('script');
+      clarityScript.async = true;
+      clarityScript.src = `https://www.clarity.ms/tag/${encodeURIComponent(ANALYTICS.clarityId)}`;
+      document.head.appendChild(clarityScript);
+    }
+  };
+
+  if (ANALYTICS.ga4Id || ANALYTICS.clarityId) {
+    const scheduleInit = () => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadAnalytics, { timeout: 2000 });
+      } else {
+        setTimeout(loadAnalytics, 1500);
+      }
+    };
+    if (document.readyState === 'complete') scheduleInit();
+    else window.addEventListener('load', scheduleInit, { once: true });
+  }
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (link) {
+      const href = link.getAttribute('href') || '';
+      const label = (link.textContent || link.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+      if (href.includes('etsy.com/messages')) {
+        trackEvent('etsy_message_click', {
+          location: link.classList.contains('fab-message') ? 'floating_button' : 'quote_output'
+        });
+      } else if (href.includes('thebalidupa.etsy.com')) {
+        const match = href.match(/\/listing\/(\d+)/);
+        if (match) {
+          trackEvent('etsy_listing_click', { listing_id: match[1], link_text: label });
+        } else {
+          trackEvent('etsy_shop_click', { link_text: label });
+        }
+      } else if (href.includes('instagram.com/thebalidupa')) {
+        trackEvent('instagram_dm_click', { link_text: label });
+      } else if (/\.pdf(\?|#|$)/i.test(href)) {
+        const fileName = href.split('?')[0].split('#')[0].split('/').pop() || href;
+        trackEvent('spec_pdf_download', { file_name: fileName });
+      }
+    }
+
+    const skuBtn = e.target.closest?.('[data-add-sku]');
+    if (skuBtn) {
+      const sku = skuBtn.dataset.addSku || '';
+      if (skuBtn.getAttribute('aria-pressed') === 'true') {
+        trackEvent('quote_sku_add', { sku });
+      }
+    }
+  });
+
+  window.addEventListener('balidupa:rfq-submit', (e) => {
+    trackEvent('quote_brief_submit', e.detail || {});
+  });
+})();
