@@ -441,7 +441,7 @@ if (form) {
 // Analytics & conversion tracking (idle-loaded so LCP stays fast; inactive until IDs are set)
 (() => {
   const ANALYTICS = {
-    ga4Id: '',
+    ga4Id: 'G-4ZZTV8WPPW',
     clarityId: ''
   };
 
