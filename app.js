@@ -442,7 +442,7 @@ if (form) {
 (() => {
   const ANALYTICS = {
     ga4Id: 'G-4ZZTV8WPPW',
-    clarityId: ''
+    clarityId: 'zy4x2itozo'
   };
 
   const trackEvent = (name, params = {}) => {
