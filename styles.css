@@ -214,7 +214,7 @@ a {
 }
 
 .brand-logo {
-  height: 22px;
+  height: 28px;
   width: auto;
   display: block;
   color: var(--brown-deep);
@@ -222,7 +222,7 @@ a {
 }
 
 .masthead-logo {
-  width: clamp(240px, 34vw, 520px);
+  width: clamp(270px, 50vw, 720px);
   height: auto;
   display: block;
   margin-inline: auto;
@@ -230,7 +230,7 @@ a {
 }
 
 .footer-logo {
-  width: clamp(220px, 44vw, 620px);
+  width: clamp(250px, 54vw, 760px);
   height: auto;
   display: block;
   color: var(--white);
@@ -2165,8 +2165,11 @@ a {
   .cover-meta-row span:last-child {
     display: none;
   }
+  .brand-logo {
+    height: 24px;
+  }
   .masthead-logo {
-    width: clamp(210px, 68vw, 300px);
+    width: clamp(240px, 78vw, 330px);
   }
   .cover-meta-row {
     margin-bottom: 16px;
@@ -2222,6 +2225,6 @@ a {
     width: 100%;
   }
   .footer-logo {
-    width: clamp(220px, 78vw, 340px);
+    width: clamp(230px, 80vw, 340px);
   }
 }
