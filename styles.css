@@ -1420,6 +1420,133 @@ a {
 }
 
 /* (06) Maker FAQ band (Unbleached Sand) */
+.spec-download-bar {
+  margin-top: 28px;
+  padding: 20px 24px;
+  border: 1px solid var(--brown-hairline-dark);
+  background: var(--brown-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.spec-download-bar strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+
+.spec-download-bar span {
+  display: block;
+  font-size: 13px;
+  color: var(--brown-light);
+}
+
+.btn-inverse {
+  background: var(--white);
+  color: var(--brown-deep);
+  border-color: var(--white);
+}
+
+.btn-inverse:hover {
+  background: var(--brown-light);
+  border-color: var(--brown-light);
+  color: var(--brown-deep);
+}
+
+/* (06) Verified Etsy reviews & export guarantees */
+.reviews-band {
+  background: var(--white-soft);
+  padding-block: 72px;
+  border-bottom: 1px solid var(--brown-hairline);
+}
+
+.reviews-head-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.review-card {
+  margin: 0;
+  padding: 24px;
+  background: var(--white);
+  border: 1px solid var(--brown-hairline);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.review-stars {
+  color: var(--brown-deep);
+  font-size: 13px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.review-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--black);
+}
+
+.review-meta {
+  font-size: 12px;
+  color: var(--black-muted);
+  padding-top: 12px;
+  border-top: 1px solid var(--brown-hairline);
+}
+
+.review-meta strong {
+  color: var(--black);
+  font-weight: 500;
+}
+
+.policy-strip {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--brown-hairline);
+  border-left: 1px solid var(--brown-hairline);
+}
+
+.policy-cell {
+  padding: 20px;
+  background: var(--white);
+  border-right: 1px solid var(--brown-hairline);
+  border-bottom: 1px solid var(--brown-hairline);
+}
+
+.policy-cell h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brown-deep);
+}
+
+.policy-cell p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--black-secondary);
+}
+
+/* (07) Maker FAQ band (Unbleached Sand) */
 .faq-band {
   background: var(--brown-light);
   border-block: 1px solid var(--brown-hairline);
@@ -2089,7 +2216,8 @@ a {
   .category-grid,
   .trust-strip,
   .gallery-grid,
-  .guide-facts {
+  .guide-facts,
+  .policy-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .guide-fact:nth-child(2n) {
@@ -2140,6 +2268,7 @@ a {
   .section,
   .craft-band,
   .map-band,
+  .reviews-band,
   .faq-band,
   .bulk-band,
   .guide-main {
@@ -2203,9 +2332,17 @@ a {
   .guide-facts,
   .spec-matrix,
   .gallery-grid,
+  .review-grid,
+  .policy-strip,
   .form-row,
   .guide-photo-pair {
     grid-template-columns: 1fr;
+  }
+  .spec-download-bar {
+    padding: 18px;
+  }
+  .spec-download-bar .btn {
+    width: 100%;
   }
   .guide-fact {
     border-right: 0;
